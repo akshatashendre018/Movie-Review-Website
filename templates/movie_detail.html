@@ -1,0 +1,199 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="row">
+
+    <!-- Movie Poster -->
+
+    <div class="col-md-4 mb-3">
+
+        {% if movie.poster_url %}
+
+            <img src="{{ movie.poster_url }}"
+                 class="img-fluid detail-poster"
+                 alt="{{ movie.title }} poster">
+
+        {% else %}
+
+            <div class="poster-placeholder detail-poster">
+                No Poster Available
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Movie Information -->
+
+    <div class="col-md-8">
+
+        <h2>{{ movie.title }}</h2>
+
+        <p class="text-muted">
+
+            {{ movie.genre }} |
+
+            {{ movie.release_year }}
+
+        </p>
+
+        {% if movie.avg_rating %}
+
+            <h4 class="rating">
+
+                ★ {{ movie.avg_rating|floatformat:1 }}/5
+
+            </h4>
+
+            <p>{{ movie.review_count }} reviews</p>
+
+        {% else %}
+
+            <p class="text-muted">No ratings yet</p>
+
+        {% endif %}
+
+        <h5>Movie Description</h5>
+
+        <p>{{ movie.description }}</p>
+
+        <p>
+
+            <strong>Added by:</strong>
+
+            {{ movie.added_by.username }}
+
+        </p>
+
+
+        {% if user == movie.added_by %}
+
+            <a href="{% url 'edit_movie' movie.pk %}"
+               class="btn btn-warning">
+
+                Edit Movie
+
+            </a>
+
+            <a href="{% url 'delete_movie' movie.pk %}"
+               class="btn btn-danger">
+
+                Delete Movie
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<hr>
+
+
+<!-- Reviews Section -->
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h3>User Reviews</h3>
+
+    {% if user.is_authenticated %}
+
+        {% if my_review %}
+
+            <a href="{% url 'edit_review' my_review.pk %}"
+               class="btn btn-warning">
+
+                Edit Your Review
+
+            </a>
+
+        {% else %}
+
+            <a href="{% url 'add_review' movie.pk %}"
+               class="btn btn-primary">
+
+                Write a Review
+
+            </a>
+
+        {% endif %}
+
+    {% else %}
+
+        <a href="{% url 'login' %}"
+           class="btn btn-primary">
+
+            Login to Review
+
+        </a>
+
+    {% endif %}
+
+</div>
+
+
+{% for review in reviews %}
+
+    <div class="review-card mb-3">
+
+        <h5>{{ review.user.username }}</h5>
+
+        <p class="rating">
+
+            ★ {{ review.rating }}/5
+
+        </p>
+
+        <p>{{ review.comment }}</p>
+
+        <small class="text-muted">
+
+            {{ review.created_at|date:"d M Y" }}
+
+        </small>
+
+
+        {% if user == review.user %}
+
+            <div class="mt-2">
+
+                <a href="{% url 'edit_review' review.pk %}"
+                   class="btn btn-warning btn-sm">
+
+                    Edit
+
+                </a>
+
+                <a href="{% url 'delete_review' review.pk %}"
+                   class="btn btn-danger btn-sm">
+
+                    Delete
+
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+{% empty %}
+
+    <p>No reviews yet. Be the first to review this movie!</p>
+
+{% endfor %}
+
+
+<a href="{% url 'movie_list' %}"
+   class="btn btn-secondary mt-3">
+
+    Back to Movies
+
+</a>
+
+{% endblock %}

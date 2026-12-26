@@ -1,0 +1,218 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<!-- Hero Section -->
+
+<section class="hero-section">
+
+    <span class="hero-label">YOUR MOVIE DISCOVERY PLATFORM</span>
+
+    <h1>
+        Discover Your Next
+        <span>Favourite Movie.</span>
+    </h1>
+
+    <p>
+        Explore amazing movies, read honest reviews
+        and share your opinions with movie lovers.
+    </p>
+
+    <a href="#movie-section" class="btn btn-gold mt-3">
+        Explore Movies ↓
+    </a>
+
+</section>
+
+
+<!-- Search Section -->
+
+<section class="search-section">
+
+    <form method="GET" class="row g-3 align-items-center">
+
+        <div class="col-md-6">
+
+            <input
+                type="text"
+                name="search"
+                class="form-control search-input"
+                placeholder="🔍 Search your favourite movie..."
+                value="{{ search }}"
+            >
+
+        </div>
+
+        <div class="col-md-3">
+
+            <select name="genre" class="form-select search-input">
+
+                <option value="">All Genres</option>
+
+                {% for value, label in genres %}
+
+                    <option value="{{ value }}"
+                        {% if selected_genre == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+
+            <button type="submit" class="btn btn-gold flex-grow-1">
+                Search
+            </button>
+
+            <a href="{% url 'movie_list' %}" class="btn btn-reset">
+                Reset
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+
+<!-- Movie Section -->
+
+<section id="movie-section" class="movie-section">
+
+    <div class="section-heading">
+
+        <div>
+            <span class="section-label">MOVIE COLLECTION</span>
+            <h2>Popular Movies</h2>
+        </div>
+
+        <span class="movie-count">
+            {{ movies|length }} Movies
+        </span>
+
+    </div>
+
+
+    <div class="row">
+
+        {% for movie in movies %}
+
+            <div class="col-lg-4 col-md-6 mb-4">
+
+                <div class="movie-card h-100">
+
+                    <div class="poster-container">
+
+                        {% if movie.poster_url %}
+
+                            <img
+                                src="{{ movie.poster_url }}"
+                                class="movie-poster"
+                                alt="{{ movie.title }} poster"
+                            >
+
+                        {% else %}
+
+                            <div class="poster-placeholder">
+                                <span>🎬</span>
+                                <p>Poster Not Available</p>
+                            </div>
+
+                        {% endif %}
+
+                        <span class="genre-badge">
+                            {{ movie.genre }}
+                        </span>
+
+                    </div>
+
+
+                    <div class="movie-card-body">
+
+                        <h5>{{ movie.title }}</h5>
+
+                        <p class="movie-year">
+                            {{ movie.release_year }}
+                        </p>
+
+                        <p class="movie-description">
+                            {{ movie.description|truncatewords:18 }}
+                        </p>
+
+                        <div class="movie-rating">
+
+                            {% if movie.avg_rating %}
+
+                                <span>★ {{ movie.avg_rating|floatformat:1 }}/5</span>
+
+                                <small>
+                                    {{ movie.review_count }} Reviews
+                                </small>
+
+                            {% else %}
+
+                                <span>☆ Not Rated</span>
+
+                                <small>Be the first to review</small>
+
+                            {% endif %}
+
+                        </div>
+
+                        <a href="{% url 'movie_detail' movie.pk %}"
+                           class="btn btn-view w-100 mt-3">
+                            View Movie Details →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">🎞️</div>
+
+                    <h3>No Movies Available Yet</h3>
+
+                    <p>
+                        Your movie collection is waiting!
+                        Add the first movie and start sharing reviews.
+                    </p>
+
+                    {% if user.is_authenticated %}
+
+                        <a href="{% url 'add_movie' %}" class="btn btn-gold">
+                            + Add First Movie
+                        </a>
+
+                    {% else %}
+
+                        <a href="{% url 'register' %}" class="btn btn-gold">
+                            Create Account
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}
+
